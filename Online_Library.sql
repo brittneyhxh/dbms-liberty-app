@@ -1,0 +1,99 @@
+DROP DATABASE IF EXISTS Online_Library;
+CREATE DATABASE IF NOT EXISTS Online_Library;
+USE Online_Library;
+
+
+CREATE TABLE IF NOT EXISTS Book (
+    ISBN INT PRIMARY KEY,
+    Edition VARCHAR(50),
+    Publication_Date DATE,
+    Language VARCHAR(50)
+);
+
+INSERT INTO Book (ISBN, Edition, Publication_Date, Language)
+VALUES
+(111111, 'First Edition', '2020-05-10', 'English'),
+(222222, 'Second Edition', '2021-08-15', 'French'),
+(333333, 'Revised Edition', '2023-01-01', 'Japanese'),
+(444444, 'Collector Edition', '2022-09-23', 'Spanish'),
+(555555, 'Limited Edition', '2024-12-01', 'German');
+
+
+CREATE TABLE IF NOT EXISTS Book_Genre (
+    ISBN INT,
+    Genre VARCHAR(50),
+    PRIMARY KEY (ISBN, Genre),
+    FOREIGN KEY (ISBN) REFERENCES Book(ISBN)
+);
+
+INSERT INTO Book_Genre (ISBN, Genre)
+VALUES
+(111111, 'Fantasy'),
+(111111, 'Adventure'),
+(222222, 'Romance'),
+(333333, 'Sci-Fi'),
+(333333, 'Mystery'),
+(444444, 'Non-fiction');
+
+
+CREATE TABLE IF NOT EXISTS Wait_list (
+    ISBN INT,
+    Num_Waiting INT,
+    Last_Update_Date DATE,
+    Active_Status BOOL,
+    PRIMARY KEY (ISBN, Num_Waiting),
+    FOREIGN KEY (ISBN) REFERENCES Book(ISBN)
+);
+
+INSERT INTO Wait_list (ISBN, Num_Waiting, Last_Update_Date, Active_Status)
+VALUES
+(111111, 12, '2025-10-20', TRUE),
+(222222, 5,  '2025-09-12', TRUE),
+(333333, 0,  '2025-08-01', FALSE),
+(444444, 8,  '2025-10-10', TRUE),
+(555555, 3,  '2025-07-18', FALSE);
+
+
+CREATE TABLE IF NOT EXISTS User (
+    UserID INT AUTO_INCREMENT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    Phone_Number VARCHAR(15) NOT NULL,
+    Email VARCHAR(100) NOT NULL,
+    Birth_Date DATE,
+    CHECK (Phone_Number REGEXP '^\\+?[0-9]{10,15}$'),
+    CHECK (Email REGEXP '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$')
+);
+
+INSERT INTO User (Name, Phone_Number, Email, Birth_Date)
+VALUES
+('Alice Johnson', '+14155552671', 'alice@gmail.com', '1995-06-10'),
+('Bob Smith', '9876543210', 'bob@yahoo.com', '1988-03-15'),
+('Charlie Tanaka', '+81312345678', 'charlie@outlook.com', '1990-11-25'),
+('Diana Müller', '4915123456789', 'diana@gmail.com', '1985-02-08');
+
+CREATE TABLE IF NOT EXISTS Is_On(
+    UserID INT,
+    ISBN INT,
+    Position INT NOT NULL ,
+    PRIMARY KEY (UserID,ISBN),
+    FOREIGN KEY (UserID) REFERENCES User(UserID),
+    FOREIGN KEY (ISBN) REFERENCES Book(ISBN)
+);
+
+INSERT INTO Is_On (UserID, ISBN, Position)
+VALUES
+(1, 111111, 1),
+(2, 111111, 2),
+(3, 111111, 3),
+(2, 222222, 1),
+(4, 222222, 2),
+(1, 333333, 1),
+(3, 444444, 1),
+(4, 555555, 1);
+
+
+SELECT * FROM Book;
+SELECT * FROM Book_Genre;
+SELECT * FROM Wait_list;
+SELECT * FROM User;
+SELECT * FROM Is_On;
