@@ -3,12 +3,29 @@ CREATE DATABASE IF NOT EXISTS Online_Library;
 USE Online_Library;
 
 
+CREATE TABLE IF NOT EXISTS Publisher(
+    Name VARCHAR(50) PRIMARY KEY,
+    Phone_Number VARCHAR(10),
+    Email VARCHAR(50),
+    Location VARCHAR(50)
+);
+
+
+CREATE TABLE IF NOT EXISTS Author(
+    AuthorID INT PRIMARY KEY,
+    Full_Name VARCHAR(50),
+    Birth_Date DATE,
+    Average_Rating INT
+);
+
+
 CREATE TABLE IF NOT EXISTS Book (
     ISBN INT PRIMARY KEY,
     Edition VARCHAR(50),
     Publication_Date DATE,
     Language VARCHAR(50)
 );
+
 
 INSERT INTO Book (ISBN, Edition, Publication_Date, Language)
 VALUES
@@ -19,12 +36,22 @@ VALUES
 (555555, 'Limited Edition', '2024-12-01', 'German');
 
 
-CREATE TABLE IF NOT EXISTS Book_Genre (
+CREATE TABLE IF NOT EXISTS Written_By(
     ISBN INT,
-    Genre VARCHAR(50),
-    PRIMARY KEY (ISBN, Genre),
-    FOREIGN KEY (ISBN) REFERENCES Book(ISBN)
+    AuthorID INT,
+    PRIMARY KEY (ISBN, AuthorID),
+    FOREIGN KEY (ISBN) REFERENCES Book(ISBN),
+    FOREIGN KEY (AuthorID) REFERENCES Author(AuthorID)
 );
+
+CREATE TABLE IF NOT EXISTS Published_By(
+    ISBN INT,
+    Publisher_Name VARCHAR(50),
+    PRIMARY KEY (ISBN, Publisher_Name),
+    FOREIGN KEY (ISBN) REFERENCES Book(ISBN),
+    FOREIGN KEY (Publisher_Name) REFERENCES Publisher(Name)
+);
+
 
 INSERT INTO Book_Genre (ISBN, Genre)
 VALUES
