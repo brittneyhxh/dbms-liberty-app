@@ -10,6 +10,14 @@ CREATE TABLE IF NOT EXISTS Publisher(
     Location VARCHAR(50)
 );
 
+INSERT INTO Publisher (Name, Phone_Number, Email, Location)
+VALUES
+('Penguin Books', '1234567890', 'contact@penguin.com', 'New York'),
+('HarperCollins', '2345678901', 'info@harpercollins.com', 'London'),
+('Random House', '3456789012', 'support@randomhouse.com', 'Berlin'),
+('Oxford Press', '4567890123', 'services@oxfordpress.com', 'Oxford'),
+('Cambridge Press', '5678901234', 'contact@cambridgepress.com', 'Cambridge');
+
 
 CREATE TABLE IF NOT EXISTS Author(
     AuthorID INT PRIMARY KEY,
@@ -17,6 +25,14 @@ CREATE TABLE IF NOT EXISTS Author(
     Birth_Date DATE,
     Average_Rating INT
 );
+
+INSERT INTO Author (AuthorID, Full_Name, Birth_Date, Average_Rating)
+VALUES
+(1, 'J.K. Rowling', '1965-07-31', 95),
+(2, 'George R.R. Martin', '1948-09-20', 90),
+(3, 'Haruki Murakami', '1949-01-12', 88),
+(4, 'Isabel Allende', '1942-08-02', 85),
+(5, 'Paulo Coelho', '1947-08-24', 80);
 
 
 CREATE TABLE IF NOT EXISTS Book (
@@ -44,6 +60,14 @@ CREATE TABLE IF NOT EXISTS Written_By(
     FOREIGN KEY (AuthorID) REFERENCES Author(AuthorID)
 );
 
+INSERT INTO Written_By (ISBN, AuthorID)
+VALUES
+(111111, 1),
+(222222, 2),
+(333333, 3),
+(444444, 4),
+(555555, 5);
+
 CREATE TABLE IF NOT EXISTS Published_By(
     ISBN INT,
     Publisher_Name VARCHAR(50),
@@ -51,6 +75,14 @@ CREATE TABLE IF NOT EXISTS Published_By(
     FOREIGN KEY (ISBN) REFERENCES Book(ISBN),
     FOREIGN KEY (Publisher_Name) REFERENCES Publisher(Name)
 );
+
+INSERT INTO Published_By (ISBN, Publisher_Name)
+VALUES
+(111111, 'Penguin Books'),
+(222222, 'HarperCollins'),
+(333333, 'Random House'),
+(444444, 'Oxford Press'),
+(555555, 'Cambridge Press');
 
 
 INSERT INTO Book_Genre (ISBN, Genre)
