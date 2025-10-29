@@ -156,3 +156,7 @@ SELECT * FROM Book_Genre;
 SELECT * FROM Wait_list;
 SELECT * FROM User;
 SELECT * FROM Is_On;
+SELECT * FROM Author;
+SELEct * FROM Written_By;
+SELECT * FROM Publisher;
+SELECT * FROM Published_By;
