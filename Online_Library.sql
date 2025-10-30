@@ -157,24 +157,6 @@ VALUES
 (3, 444444, 1),
 (4, 555555, 1);
 
--- TBD
--- CREATE TABLE IF NOT EXISTS Past_Books (
--- 	UserID INT,
---     ISBN INT,
---     PRIMARY KEY (UserID),
---     FOREIGN KEY (UserID) REFERENCES Borrow_History
--- );
-
--- INSERT INTO Past_Books (UserID, ISBN)
--- VALUES
--- (1, 111111),
--- (2, 111111),
--- (3, 111111),
--- (2, 222222),
--- (1, 333333),
--- (3, 444444),
--- (4, 555555);
-
 CREATE TABLE IF NOT EXISTS Borrow_History (
 	UserID INT,
     ISBN INT,
