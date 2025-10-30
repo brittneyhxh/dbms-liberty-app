@@ -84,6 +84,13 @@ VALUES
 (444444, 'Oxford Press'),
 (555555, 'Cambridge Press');
 
+CREATE TABLE IF NOT EXISTS Book_Genre(
+	ISBN INT,
+    Genre VARCHAR(50),
+    PRIMARY KEY (ISBN, Genre),
+    FOREIGN KEY (ISBN) REFERENCES Book (ISBN)
+);
+
 
 INSERT INTO Book_Genre (ISBN, Genre)
 VALUES
@@ -150,6 +157,61 @@ VALUES
 (3, 444444, 1),
 (4, 555555, 1);
 
+-- TBD
+-- CREATE TABLE IF NOT EXISTS Past_Books (
+-- 	UserID INT,
+--     ISBN INT,
+--     PRIMARY KEY (UserID),
+--     FOREIGN KEY (UserID) REFERENCES Borrow_History
+-- );
+
+-- INSERT INTO Past_Books (UserID, ISBN)
+-- VALUES
+-- (1, 111111),
+-- (2, 111111),
+-- (3, 111111),
+-- (2, 222222),
+-- (1, 333333),
+-- (3, 444444),
+-- (4, 555555);
+
+CREATE TABLE IF NOT EXISTS Borrow_History (
+	UserID INT,
+    ISBN INT,
+	Borrow_Date DATE,
+    PRIMARY KEY (UserID, ISBN, Borrow_Date),
+    FOREIGN KEY (UserID) REFERENCES User(UserID)
+);
+
+INSERT INTO Borrow_History (UserID, ISBN, Borrow_Date)
+VALUES
+(1, 111111, '2019-03-12'),
+(2, 111111, '2020-07-25'),
+(3, 111111, '2021-02-09'),
+(2, 222222, '2022-01-18'),
+(1, 333333, '2023-09-02'),
+(3, 444444, '2024-05-14'),
+(4, 555555, '2024-11-20');
+
+CREATE TABLE IF NOT EXISTS Borrows (
+	UserID INT,
+    ISBN INT,
+    Due_Date DATE,
+    Borrow_Date DATE,
+    PRIMARY KEY (UserID, ISBN),
+    FOREIGN KEY (UserID) REFERENCES User(UserID),
+    FOREIGN KEY (ISBN) REFERENCES Book(ISBN)
+);
+
+INSERT INTO Borrows ()
+VALUES
+(1, 111111, '2019-03-12', '2024-11-22'),
+(2, 111111, '2020-07-25', '2023-07-06'),
+(3, 111111, '2021-02-09', '2022-09-29'),
+(2, 222222, '2022-01-18', '2025-02-21'),
+(1, 333333, '2023-09-02', '2020-03-30'),
+(3, 444444, '2024-05-14', '2021-08-10'),
+(4, 555555, '2024-11-20', '2023-10-26');
 
 SELECT * FROM Book;
 SELECT * FROM Book_Genre;
@@ -157,6 +219,8 @@ SELECT * FROM Wait_list;
 SELECT * FROM User;
 SELECT * FROM Is_On;
 SELECT * FROM Author;
-SELEct * FROM Written_By;
+SELECT * FROM Written_By;
 SELECT * FROM Publisher;
 SELECT * FROM Published_By;
+SELECT * FROM Borrow_History;
+SELECT * FROM Borrows;
