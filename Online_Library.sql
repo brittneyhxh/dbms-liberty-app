@@ -162,6 +162,7 @@ CREATE TABLE IF NOT EXISTS Borrow_History (
     ISBN INT,
 	Borrow_Date DATE,
     PRIMARY KEY (UserID, ISBN, Borrow_Date),
+    FOREIGN KEY (ISBN) REFERENCES Book(ISBN),
     FOREIGN KEY (UserID) REFERENCES User(UserID)
 );
 
