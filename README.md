@@ -1,5 +1,5 @@
 # cpsc471-project
-
+https://docs.google.com/presentation/d/1L-ysdq6bRnYQsUmnTItv5nOK5zzDeXDvvl8pJ-1HMLw/edit?usp=sharing
 
 
 ## Getting started
