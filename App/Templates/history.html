@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+  <h2 class="page-title">Borrowing History</h2>
+
+  {% if borrowings %}
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Borrowed On</th>
+        <th>Returned On</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in borrowings %}
+      <tr>
+        <td>{{ b.book.title }}</td>
+        <td>{{ b.borrow_date.strftime("%Y-%m-%d") }}</td>
+        <td>
+          {% if b.return_date %}
+            {{ b.return_date.strftime("%Y-%m-%d") }}
+          {% else %}
+            <em>Currently Borrowed</em>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No borrowing history yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

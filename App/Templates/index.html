@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="hero">
+  <h1>Welcome to LIBERTY</h1>
+  <p>Your online library — borrow books, track reading, and manage waitlists.</p>
+  {% if session.get('user_id') %}
+    <a href="{{ url_for('catalog') }}" class="btn large">Browse Catalog</a>
+  {% else %}
+    <a href="{{ url_for('signup') }}" class="btn large">Get Started</a>
+  {% endif %}
+</section>
+
+{% endblock %}

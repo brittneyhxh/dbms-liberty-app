@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+  <h2 class="page-title">My Bookshelf</h2>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash">
+        {% for msg in messages %}
+          {{ msg }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% if borrowings %}
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Borrowed On</th>
+        <th>Due Date</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in borrowings %}
+      <tr>
+        <td>{{ b.book.title }}</td>
+        <td>{{ b.borrow_date.strftime("%Y-%m-%d") }}</td>
+        <td>{{ b.due_date.strftime("%Y-%m-%d") }}</td>
+        <td>
+          <form action="{{ url_for('return_book', borrowing_id=b.id) }}" method="post">
+            <button type="submit" class="btn btn-return">Return</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>You haven’t borrowed any books yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

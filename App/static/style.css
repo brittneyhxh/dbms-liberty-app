@@ -1,0 +1,252 @@
+/* =========================
+   Global Styles
+========================= */
+body, html {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: #f6f7f8;
+  color: #222;
+}
+
+.container {
+  width: 88%;
+  max-width: 1100px;
+  margin: 2rem auto;
+}
+
+/* =========================
+   Header & Navigation
+========================= */
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid #ececec;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+}
+
+.brand a {
+  text-decoration: none;
+  color: #2f3b3f;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-size: 1.3rem;
+}
+
+.nav a {
+  margin-left: 1.2rem;
+  color: #2f3b3f;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.nav a:hover {
+  color: #1d2528;
+}
+
+/* Button in navigation */
+.nav .btn {
+  background: #2f3b3f;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.nav .btn:hover {
+  background: #1d2528;
+}
+
+/* =========================
+   Buttons (shared)
+========================= */
+.btn {
+  background: #39464b;
+  color: #ffffff;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+
+.btn:hover {
+  background: #222d32;
+}
+
+.btn:disabled,
+.btn[disabled] {
+  background: #9aa3a6;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Large variant */
+.btn.large {
+  font-size: 1.1rem;
+  padding: 0.8rem 1.4rem;
+}
+
+/* Return button */
+.btn-return {
+  background: #dc3545;
+}
+
+.btn-return:hover {
+  background: #b52a37;
+}
+
+/* Waitlist button */
+.btn-waitlist {
+  background: #e2b714;
+  color: #111;
+}
+
+.btn-waitlist:hover {
+  background: #c79c0c;
+}
+
+/* =========================
+   Flash Messages
+========================= */
+.flash {
+  background: #fff7cd;
+  border-left: 4px solid #ffd24d;
+  padding: 0.6rem;
+  margin: 0.6rem 0;
+  border-radius: 4px;
+}
+
+/* =========================
+   Hero Section (Landing)
+========================= */
+.hero {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+  color: #2f3b3f;
+}
+
+.hero p {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+  color: #444;
+}
+
+/* =========================
+   Page Layouts
+========================= */
+main {
+  min-height: 70vh;
+}
+
+.page-title {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  color: #2f3b3f;
+}
+
+/* =========================
+   Tables (Catalog, etc.)
+========================= */
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.history-table th,
+.history-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: left;
+}
+
+.history-table thead th {
+  background: #f2f4f5;
+  font-weight: 700;
+  color: #2f3b3f;
+}
+
+/* =========================
+   Forms
+========================= */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-width: 420px;
+  margin: 1rem auto;
+  background: #fff;
+  padding: 2rem;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.auth-form input {
+  padding: 0.6rem;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  font-size: 1rem;
+}
+
+.auth-form label {
+  font-weight: 500;
+  color: #2f3b3f;
+}
+
+/* =========================
+   Footer
+========================= */
+.site-footer {
+  margin-top: 3rem;
+  padding: 1rem 0;
+  color: #9aa3a6;
+  text-align: center;
+  font-size: 0.9rem;
+  border-top: 1px solid #eee;
+}
+
+/* =========================
+   Responsive
+========================= */
+@media (max-width: 768px) {
+  .nav-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .nav a {
+    margin: 0.5rem 0;
+  }
+  .history-table th, .history-table td {
+    padding: 0.8rem;
+  }
+}

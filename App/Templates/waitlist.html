@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+  <h2 class="page-title">My Waitlist</h2>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash">
+        {% for msg in messages %}
+          {{ msg }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% if waitlist %}
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Book Title</th>
+        <th>Position</th>
+        <th>Joined On</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for w in waitlist %}
+      <tr>
+        <td>{{ w.book.title }}</td>
+        <td>#{{ w.position }}</td>
+        <td>{{ w.joined_at.strftime("%Y-%m-%d") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>You’re not on any waitlists right now.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

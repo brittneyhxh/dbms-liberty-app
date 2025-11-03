@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+  <h2 class="page-title">Catalog</h2>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash">
+        {% for msg in messages %}
+          {{ msg }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Genre</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td>{{ book.title }}</td>
+        <td>{{ book.author or '—' }}</td>
+        <td>{{ book.genre or '—' }}</td>
+        <td>{{ book.status }}</td>
+        <td>
+          {% if session.get('user_id') %}
+            <form action="{{ url_for('borrow', book_id=book.id) }}" method="post" style="display:inline;">
+              {% if book.status == 'available' %}
+                <button type="submit" class="btn">Borrow</button>
+              {% else %}
+                <button type="submit" class="btn btn-waitlist">Join Waitlist</button>
+              {% endif %}
+            </form>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn" style="opacity:0.6;cursor:not-allowed;">Sign in to Borrow</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
