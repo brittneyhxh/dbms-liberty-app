@@ -1,7 +1,7 @@
 -- ========================================================
 --  LIBERTY Library Database Schema
 -- ========================================================
-
+DROP DATABASE IF EXISTS Online_Library;
 CREATE DATABASE IF NOT EXISTS Online_Library CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE Online_Library;
 
@@ -66,6 +66,3 @@ INSERT INTO books (title, author, genre, status) VALUES
 ('Sapiens', 'Yuval Noah Harari', 'History', 'available'),
 ('The Pragmatic Programmer', 'Andrew Hunt', 'Technology', 'available'),
 ('Educated', 'Tara Westover', 'Memoir', 'available');
-
-
-SELECT * FROM books;
