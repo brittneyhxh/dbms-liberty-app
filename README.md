@@ -1,8 +1,23 @@
-# cpsc471-project
+# CPSC 471 Project: Liberty - The Free and Open Library App
+
+Milestone Demo Presentation Slides: 
 https://docs.google.com/presentation/d/1L-ysdq6bRnYQsUmnTItv5nOK5zzDeXDvvl8pJ-1HMLw/edit?usp=sharing
 
 
-## Getting started
+## Disclosure of Generative AI Use
+
+Our project team is committed to maintaining transparency with any use of AI in our work. AI is used to supplement our learning and our goal is that in using it, we can explore material taught outside of lectures and tutorials on a deeper level. 
+
+| Timestamp | Members  | Purpose | Prompts | Reflection |
+| :-------: | :------: | :------ | :------ | :--------- |
+| 11/02/25 10:00 | Phone | Flask password management | How do I implement password hashing in Flask with SQLAlchemy? Does Flask have built-in hashing functions like SHA256, or do I need to use external libraries? What's the best practice for hashing passwords in Flask applications and I know flask has werkzeug as the library. | This was helpful because it allowed us to build on top of Flask supplementary learning from Corey Schafer's YouTube Flask tutorial playlist [1]. GenAI provided a guide on password hashing. Wanted to know best practices when it comes to encryption, which the textbooks did not provide an answer for because they were focused on database/SQL aspects instead of password hashing.
+
+## References
+[1] Cory Schafer. 2019. Python Flask Tutorial: Full Featured Web App. YouTube. Retrieved November 3, 2025, from https://www.youtube.com/playlist?list=PL-osiE80TeTt2d9bfVyTiXJA-UTHn6WwU
+
+
+
+<!-- ## Getting started
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
@@ -90,4 +105,4 @@ Show your appreciation to those who have contributed to the project.
 For open source projects, say how it is licensed.
 
 ## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.l
+If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.l -->
