@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+  <h2 class="page-title">Request a Book</h2>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash">
+        {% for msg in messages %}
+          {{ msg }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div style="max-width: 500px; margin: 0 auto;">
+    <p>Can't find a book in our catalog? Request it here!</p>
+
+    <form method="post" action="{{ url_for('add_wishlist') }}" style="margin-top: 20px;">
+      
+      <div style="margin-bottom: 15px;">
+        <label><strong>Book Title *</strong></label>
+        <input type="text" name="book_title" required style="width: 100%; padding: 5px;">
+      </div>
+
+      <div style="margin-bottom: 15px;">
+        <label><strong>Author Name (optional)</strong></label>
+        <input type="text" name="author_name" style="width: 100%; padding: 5px;">
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <label><strong>Why do you want this book? (optional)</strong></label>
+        <textarea name="reason" rows="4" style="width: 100%; padding: 5px;" 
+                  placeholder="Tell us why you'd like to read this book"></textarea>
+      </div>
+
+      <button type="submit" class="btn">Submit Request</button>
+      <a href="{{ url_for('user_wishlist') }}" class="btn">Cancel</a>
+    </form>
+  </div>
+
+</div>
+
+{% endblock %}

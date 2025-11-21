@@ -14,12 +14,40 @@
     {% endif %}
   {% endwith %}
 
+  <!-- Search and Filter Form - BARE BONES -->
+  <form method="get" action="{{ url_for('catalog') }}" style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd;">
+    <div style="display: flex; gap: 10px; align-items: flex-end;">
+
+      <div style="flex: 1;">
+        <label>Search:</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="Title, author, or genre"
+               style="width: 100%; padding: 5px;">
+      </div>
+
+      <div>
+        <label>Sort by:</label>
+        <select name="sort" style="padding: 5px;">
+          <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title</option>
+          <option value="year" {% if sort_by == 'year' %}selected{% endif %}>Year</option>
+          <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Rating</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn">Filter</button>
+      <a href="{{ url_for('catalog') }}" class="btn">Clear</a>
+    </div>
+  </form>
+
+  <p>Found {{ books|length }} book(s)</p>
+
   <table class="history-table">
     <thead>
       <tr>
         <th>Title</th>
         <th>Author</th>
         <th>Genre</th>
+        <th>Year</th>
+        <th>Rating</th>
         <th>Status</th>
         <th>Action</th>
       </tr>
@@ -30,6 +58,15 @@
         <td>{{ book.title }}</td>
         <td>{{ book.author or '—' }}</td>
         <td>{{ book.genre or '—' }}</td>
+        <td>{{ book.release_year or '—' }}</td>
+        <td>
+          {% set avg = book.average_rating() %}
+          {% if avg > 0 %}
+            ⭐ {{ "%.1f"|format(avg) }}
+          {% else %}
+            No ratings
+          {% endif %}
+        </td>
         <td>{{ book.status }}</td>
         <td>
           {% if session.get('user_id') %}
@@ -41,13 +78,22 @@
               {% endif %}
             </form>
           {% else %}
-            <a href="{{ url_for('login') }}" class="btn" style="opacity:0.6;cursor:not-allowed;">Sign in to Borrow</a>
+            <a href="{{ url_for('login') }}" class="btn">Sign in to Borrow</a>
           {% endif %}
         </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+
+  <!-- Link to wishlist - BARE BONES -->
+  {% if session.get('user_id') %}
+  <div style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; text-align: center;">
+    <p>Can't find a book?</p>
+    <a href="{{ url_for('add_wishlist') }}" class="btn">Request a Book</a>
+  </div>
+  {% endif %}
+
 </div>
 
 {% endblock %}

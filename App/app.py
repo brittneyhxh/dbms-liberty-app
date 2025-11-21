@@ -1,28 +1,31 @@
 from flask import Flask, render_template, redirect, url_for, request, flash, session
-from models import db, User, Book, Borrowing, Waitlist, borrow_book
-from datetime import datetime
+from models import db, User, Book, Borrowing, Waitlist, Rating, Wishlist, borrow_book, auto_return_overdue_books
+from datetime import datetime, timedelta
 import os
 from functools import wraps
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('FLASK_SECRET', 'dev-secret-key')
 
-# ⚙️ Database connection (adjust if needed)
+# Database connection (adjust if needed)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:1234@localhost/Online_Library'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
+
 
 # ---------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------
 def login_required(fn):
     """Require user login to access route."""
+
     @wraps(fn)
     def wrapper(*args, **kwargs):
         if 'user_id' not in session:
             flash('Please sign in first.')
             return redirect(url_for('login'))
         return fn(*args, **kwargs)
+
     return wrapper
 
 
@@ -31,6 +34,9 @@ def login_required(fn):
 # ---------------------------------------------------------------------
 @app.route('/')
 def index():
+    # Auto-return books that are overdue beyond 21 days
+    auto_return_overdue_books(max_days=21)
+
     user = None
     if 'user_id' in session:
         user = User.query.get(session['user_id'])
@@ -39,11 +45,44 @@ def index():
 
 @app.route('/catalog')
 def catalog():
-    books = Book.query.order_by(Book.title).all()
+    # Auto-return books that are overdue beyond 21 days
+    auto_return_overdue_books(max_days=21)
+
+    # Get search and filter parameters
+    search = request.args.get('search', '').strip()
+    sort_by = request.args.get('sort', 'title')
+
+    # Start with all books
+    query = Book.query
+
+    # Apply search filter
+    if search:
+        search_filter = f"%{search}%"
+        query = query.filter(
+            db.or_(
+                Book.title.like(search_filter),
+                Book.author.like(search_filter),
+                Book.genre.like(search_filter)
+            )
+        )
+
+    # Apply sorting
+    if sort_by == 'year':
+        query = query.order_by(Book.release_year.desc().nullslast())
+    elif sort_by == 'title':
+        query = query.order_by(Book.title)
+
+    books = query.all()
+
+    # Sort by rating if requested (done in Python since it's a computed field)
+    if sort_by == 'rating':
+        books = sorted(books, key=lambda b: b.average_rating(), reverse=True)
+
     user = None
     if 'user_id' in session:
         user = User.query.get(session['user_id'])
-    return render_template('catalog.html', books=books, user=user)
+
+    return render_template('catalog.html', books=books, user=user, search=search, sort_by=sort_by)
 
 
 @app.route('/borrow/<int:book_id>', methods=['POST'])
@@ -63,11 +102,11 @@ def borrow(book_id):
         entry = Waitlist(book_id=book.id, user_id=user.id, position=new_pos)
         db.session.add(entry)
         db.session.commit()
-        flash(f'Book "{book.title}" is occupied — you joined the waitlist (position {new_pos}).')
+        flash(f'Book "{book.title}" is occupied – you joined the waitlist (position {new_pos}).')
         return redirect(url_for('waitlist'))
 
 
-@app.route('/return/<int:borrowing_id>', methods=['POST'])
+@app.route('/return/<int:borrowing_id>', methods=['GET', 'POST'])
 @login_required
 def return_book(borrowing_id):
     borrowing = Borrowing.query.get_or_404(borrowing_id)
@@ -75,8 +114,27 @@ def return_book(borrowing_id):
         flash('You cannot return this book.')
         return redirect(url_for('bookshelf'))
 
+    # GET: Show rating form
+    if request.method == 'GET':
+        return render_template('return.html', borrowing=borrowing)
+
+    # POST: Process return and rating
     borrowing.return_date = datetime.utcnow()
     borrowing.book.status = 'available'
+
+    # Save rating if provided
+    book_rating = request.form.get('book_rating')
+    review = request.form.get('review', '').strip()
+
+    if book_rating or review:
+        rating = Rating(
+            user_id=session['user_id'],
+            book_id=borrowing.book_id,
+            book_rating=int(book_rating) if book_rating else None,
+            review=review if review else None
+        )
+        db.session.add(rating)
+
     db.session.commit()
 
     # Check for waitlist users
@@ -89,6 +147,7 @@ def return_book(borrowing_id):
         flash(f'Book returned and assigned to next user: {next_user.name}')
     else:
         flash('Book returned successfully.')
+
     return redirect(url_for('bookshelf'))
 
 
@@ -96,6 +155,22 @@ def return_book(borrowing_id):
 @login_required
 def bookshelf():
     user = User.query.get(session['user_id'])
+
+    # Check if this user has any overdue books that will be auto-returned
+    overdue_threshold = datetime.utcnow() - timedelta(days=21)
+    user_overdue = Borrowing.query.filter(
+        Borrowing.user_id == user.id,
+        Borrowing.return_date.is_(None),
+        Borrowing.borrow_date < overdue_threshold
+    ).count()
+
+    # Auto-return all overdue books system-wide
+    total_returned = auto_return_overdue_books(max_days=21)
+
+    # Notify user if their books were auto-returned
+    if user_overdue > 0:
+        flash(f'⚠️ {user_overdue} of your books were automatically returned (overdue beyond 21 days).')
+
     borrowings = Borrowing.query.filter_by(user_id=user.id).filter(Borrowing.return_date.is_(None)).all()
     return render_template('bookshelf.html', borrowings=borrowings, user=user)
 
@@ -123,6 +198,68 @@ def waitlist():
 
 
 # ---------------------------------------------------------------------
+# Wishlist Routes
+# ---------------------------------------------------------------------
+@app.route('/wishlist')
+@login_required
+def user_wishlist():
+    """View user's book requests"""
+    user = User.query.get(session['user_id'])
+    wishes = Wishlist.query.filter_by(user_id=user.id).order_by(Wishlist.created_at.desc()).all()
+    return render_template('user_wishlist.html', wishes=wishes, user=user)
+
+
+@app.route('/wishlist/add', methods=['GET', 'POST'])
+@login_required
+def add_wishlist():
+    """Request a new book"""
+    if request.method == 'POST':
+        book_title = request.form.get('book_title', '').strip()
+        author_name = request.form.get('author_name', '').strip()
+        reason = request.form.get('reason', '').strip()
+
+        if not book_title:
+            flash('Book title is required.')
+            return redirect(url_for('add_wishlist'))
+
+        wish = Wishlist(
+            user_id=session['user_id'],
+            book_title=book_title,
+            author_name=author_name if author_name else None,
+            reason=reason if reason else None,
+            status='pending'
+        )
+        db.session.add(wish)
+        db.session.commit()
+
+        flash(f'Your request for "{book_title}" has been submitted!')
+        return redirect(url_for('user_wishlist'))
+
+    user = User.query.get(session['user_id'])
+    return render_template('add_wishlist.html', user=user)
+
+
+@app.route('/wishlist/delete/<int:wish_id>', methods=['POST'])
+@login_required
+def delete_wishlist(wish_id):
+    """Cancel a pending wish"""
+    wish = Wishlist.query.get_or_404(wish_id)
+
+    if wish.user_id != session['user_id']:
+        flash('You cannot delete this request.')
+        return redirect(url_for('user_wishlist'))
+
+    if wish.status != 'pending':
+        flash('Can only cancel pending requests.')
+        return redirect(url_for('user_wishlist'))
+
+    db.session.delete(wish)
+    db.session.commit()
+    flash('Request cancelled.')
+    return redirect(url_for('user_wishlist'))
+
+
+# ---------------------------------------------------------------------
 # Authentication
 # ---------------------------------------------------------------------
 @app.route('/signup', methods=['GET', 'POST'])
@@ -138,14 +275,14 @@ def signup():
             return redirect(url_for('signup'))
 
         if User.query.filter_by(email=email).first():
-            flash('Email already registered — please log in.')
+            flash('Email already registered – please log in.')
             return redirect(url_for('login'))
 
         new_user = User(name=name, email=email, dob=dob)
         new_user.set_password(password)
         db.session.add(new_user)
         db.session.commit()
-        flash('Signup successful — you can now log in.')
+        flash('Signup successful – you can now log in.')
         return redirect(url_for('login'))
 
     return render_template('signup.html')
@@ -172,6 +309,17 @@ def logout():
     session.pop('user_id', None)
     flash('Logged out successfully.')
     return redirect(url_for('index'))
+
+
+@app.route('/system/auto-return-check')
+def manual_auto_return():
+    count = auto_return_overdue_books(max_days=21)
+    if count > 0:
+        flash(f'✅ System check complete: {count} overdue books were automatically returned.')
+    else:
+        flash('✅ System check complete: No overdue books found.')
+    return redirect(request.referrer or url_for('index'))
+
 
 @app.context_processor
 def inject_now():
