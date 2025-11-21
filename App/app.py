@@ -32,6 +32,69 @@ def login_required(fn):
 # ---------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------
+@app.route('/profile')
+@login_required
+def profile():
+    user = User.query.get(session['user_id'])
+    return render_template('profile.html', user=user)
+
+
+@app.route('/profile/edit', methods=['GET', 'POST'])
+@login_required
+def edit_profile():
+    user = User.query.get(session['user_id'])
+
+    if request.method == 'POST':
+        name = request.form.get('name', '').strip()
+        dob = request.form.get('dob') or None
+
+        if not name:
+            flash('Name cannot be empty.')
+            return redirect(url_for('edit_profile'))
+
+        user.name = name
+        user.dob = dob
+        db.session.commit()
+        flash('Profile updated successfully!')
+        return redirect(url_for('profile'))
+
+    return render_template('edit_profile.html', user=user)
+
+
+@app.route('/profile/change-password', methods=['GET', 'POST'])
+@login_required
+def change_password():
+    user = User.query.get(session['user_id'])
+
+    if request.method == 'POST':
+        current = request.form.get('current_password')
+        new_pass = request.form.get('new_password')
+        confirm_pass = request.form.get('confirm_password')
+
+        # Check if all fields are filled
+        if not current or not new_pass or not confirm_pass:
+            flash('All fields are required.')
+            return redirect(url_for('change_password'))
+
+        # Verify current password
+        if not user.check_password(current):
+            flash('Current password is incorrect.')
+            return redirect(url_for('change_password'))
+
+        # Check new password confirmation
+        if new_pass != confirm_pass:
+            flash('New passwords do not match.')
+            return redirect(url_for('change_password'))
+
+        # Update password
+        user.set_password(new_pass)
+        db.session.commit()
+        flash('Password changed successfully!')
+        return redirect(url_for('profile'))
+
+    return render_template('change_password.html', user=user)
+
+
 @app.route('/')
 def index():
     # Auto-return books that are overdue beyond 21 days

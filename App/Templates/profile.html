@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="profile-container">
+    <h1>{{ user.name }}</h1>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    {% if user.dob %}
+    <p><strong>Date of Birth:</strong> {{ user.dob.strftime('%B %d, %Y') }}</p>
+    {% endif %}
+    <a href="{{ url_for('edit_profile') }}" class="btn">Edit Profile</a>
+</div>
+{% endblock %}
