@@ -8,10 +8,14 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('FLASK_SECRET', 'dev-secret-key')
 
 # Database connection (adjust if needed)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:1234@localhost/Online_Library'
+# mysql:
+# CREATE USER 'library_app_dev'@'localhost'
+# IDENTIFIED WITH mysql_native_password BY '1234';
+# GRANT ALL PRIVILEGES ON Online_Library.* TO 'library_app_dev'@'localhost';
+# FLUSH PRIVILEGES;
+app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://library_app_dev:1234@localhost/Online_Library'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
-
 
 # ---------------------------------------------------------------------
 # Helpers
@@ -115,6 +119,10 @@ def catalog():
     search = request.args.get('search', '').strip()
     sort_by = request.args.get('sort', 'title')
 
+    # Pagination
+    page = request.args.get('page', 1, type=int)
+    page_lmt = 10   # limit 10 books per tabular page
+
     # Start with all books
     query = Book.query
 
@@ -133,19 +141,42 @@ def catalog():
     if sort_by == 'year':
         query = query.order_by(Book.release_year.desc().nullslast())
     elif sort_by == 'title':
-        query = query.order_by(Book.title)
-
-    books = query.all()
+        # sort by title (alphabetical order) by default
+        query = query.order_by(Book.title)  
 
     # Sort by rating if requested (done in Python since it's a computed field)
     if sort_by == 'rating':
+        books = query.all()
         books = sorted(books, key=lambda b: b.average_rating(), reverse=True)
+
+        # rating pagination must be manual because average_rating is a computed field
+        total_books = len(books)
+        start = (page - 1) * page_lmt
+        end = start + page_lmt
+        books = books[start:end]
+        pages = (total_books + page_lmt - 1) // page_lmt
+        
+    else:
+        books = query.all()  
+        pagination = query.paginate(page=page, per_page=page_lmt, error_out=False)
+        books = pagination.items
+        pages = pagination.pages
+        total_books = pagination.total
+
 
     user = None
     if 'user_id' in session:
         user = User.query.get(session['user_id'])
 
-    return render_template('catalog.html', books=books, user=user, search=search, sort_by=sort_by)
+    return render_template(
+        'catalog.html', 
+        books=books, 
+        user=user, 
+        search=search, 
+        sort_by=sort_by,
+        page=page,
+        pages=pages,
+        total_books=total_books)
 
 
 @app.route('/borrow/<int:book_id>', methods=['POST'])

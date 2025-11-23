@@ -96,4 +96,8 @@ INSERT INTO books (title, author, genre, status, release_year) VALUES
 ('The Pragmatic Programmer', 'Andrew Hunt', 'Technology', 'available', 1999),
 ('Educated', 'Tara Westover', 'Memoir', 'available', 2018),
 ('Dune', 'Frank Herbert', 'Sci-Fi', 'available', 1965),
-('The Hobbit', 'J.R.R. Tolkien', 'Fantasy', 'available', 1937);
+('The Hobbit', 'J.R.R. Tolkien', 'Fantasy', 'available', 1937),
+('Brave New World', 'Aldous Huxley', 'Dystopian', 'available', 1932),
+('The Catcher in the Rye', 'J.D. Salinger', 'Fiction', 'available', 1951),
+('Fahrenheit 451', 'Ray Bradbury', 'Dystopian', 'available', 1953),
+('The Lord of the Rings', 'J.R.R. Tolkien', 'Fantasy', 'available', 1954);
