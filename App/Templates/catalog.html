@@ -38,7 +38,7 @@
     </div>
   </form>
 
-  <p>Found {{ books|length }} book(s)</p>
+  <p>Found {{ total_books }} book(s)</p>
 
   <table class="history-table">
     <thead>
@@ -85,6 +85,41 @@
       {% endfor %}
     </tbody>
   </table>
+
+  <!-- Pagination -->
+  {% if pages > 1 %}
+  <div style="margin-top: 20px; text-align: center;">
+    <!-- Previous link -->
+    {% if page > 1 %}
+      <a href="{{ url_for('catalog', page=page-1, search=search, sort=sort_by) }}" class="btn">Previous</a>
+    {% endif %}
+
+    <!-- Page numbers -->
+    {% for p in range(1, pages + 1) %}
+      {% if p == page %}
+        <span class="btn btn-current">{{ p }}</span>
+      {% elif p >= page - 2 and p <= page + 2 %}
+        <a href="{{ url_for('catalog', page=p, search=search, sort=sort_by) }}" class="btn">{{ p }}</a>
+      {% elif p == 1 or p == pages %}
+        <a href="{{ url_for('catalog', page=p, search=search, sort=sort_by) }}" class="btn">{{ p }}</a>
+      {% elif p == page - 3 or p == page + 3 %}
+        <span class="dots">…</span>
+      {% endif %}
+    {% endfor %}
+
+
+    <!-- Next link -->
+    {% if page < pages %}
+      <a href="{{ url_for('catalog', page=page+1, search=search, sort=sort_by) }}" class="btn">Next</a>
+    {% endif %}
+
+    <!-- Page totals info -->
+    <div style="margin-top: 5px; font-size: 0.9em; color: #555;">
+      Page {{ page }} of {{ pages }}
+    </div>
+
+  </div>
+  {% endif %}
 
   <!-- Link to wishlist - BARE BONES -->
   {% if session.get('user_id') %}

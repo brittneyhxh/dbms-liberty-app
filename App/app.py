@@ -12,11 +12,10 @@ app.secret_key = os.environ.get('FLASK_SECRET', 'dev-secret-key')
 # IDENTIFIED WITH mysql_native_password BY '1234';
 # GRANT ALL PRIVILEGES ON Online_Library.* TO 'library_app_dev'@'localhost';
 # FLUSH PRIVILEGES;
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://library_app_dev:1234@localhost/Online_Library'
-# app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:1234@localhost/Online_Library'
+# app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://library_app_dev:1234@localhost/Online_Library'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:1234@localhost/Online_Library'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
-
 
 # ---------------------------------------------------------------------
 # Helpers
@@ -120,6 +119,10 @@ def catalog():
     search = request.args.get('search', '').strip()
     sort_by = request.args.get('sort', 'title')
 
+    # Pagination
+    page = request.args.get('page', 1, type=int)
+    page_lmt = 10   # limit 10 books per tabular page
+
     # Start with all books
     query = Book.query
 
@@ -138,19 +141,42 @@ def catalog():
     if sort_by == 'year':
         query = query.order_by(Book.release_year.desc().nullslast())
     elif sort_by == 'title':
-        query = query.order_by(Book.title)
-
-    books = query.all()
+        # sort by title (alphabetical order) by default
+        query = query.order_by(Book.title)  
 
     # Sort by rating if requested (done in Python since it's a computed field)
     if sort_by == 'rating':
+        books = query.all()
         books = sorted(books, key=lambda b: b.average_rating(), reverse=True)
+
+        # rating pagination must be manual because average_rating is a computed field
+        total_books = len(books)
+        start = (page - 1) * page_lmt
+        end = start + page_lmt
+        books = books[start:end]
+        pages = (total_books + page_lmt - 1) // page_lmt
+        
+    else:
+        books = query.all()  
+        pagination = query.paginate(page=page, per_page=page_lmt, error_out=False)
+        books = pagination.items
+        pages = pagination.pages
+        total_books = pagination.total
+
 
     user = None
     if 'user_id' in session:
         user = User.query.get(session['user_id'])
 
-    return render_template('catalog.html', books=books, user=user, search=search, sort_by=sort_by)
+    return render_template(
+        'catalog.html', 
+        books=books, 
+        user=user, 
+        search=search, 
+        sort_by=sort_by,
+        page=page,
+        pages=pages,
+        total_books=total_books)
 
 
 @app.route('/borrow/<int:book_id>', methods=['POST'])
@@ -273,12 +299,6 @@ def waitlist():
 def user_wishlist():
     """View user's book requests"""
     user = User.query.get(session['user_id'])
-
-    if user.email == 'admin@gmail.com':
-        # Admin sees all pending wishlist requests
-        wishes = Wishlist.query.filter_by(status='pending').order_by(Wishlist.created_at.desc()).all()
-        return render_template('admin_wishlist.html', wishes=wishes)
-    
     wishes = Wishlist.query.filter_by(user_id=user.id).order_by(Wishlist.created_at.desc()).all()
     return render_template('user_wishlist.html', wishes=wishes, user=user)
 
@@ -330,34 +350,6 @@ def delete_wishlist(wish_id):
     db.session.delete(wish)
     db.session.commit()
     flash('Request cancelled.')
-    return redirect(url_for('user_wishlist'))
-
-
-@app.route('/wishlist/approve/<int:wish_id>', methods=['POST'])
-@login_required
-def approve_wishlist(wish_id):
-    user = User.query.get(session['user_id'])
-    if user.email != 'admin@gmail.com':
-        flash('Access denied.')
-        return redirect(url_for('user_wishlist'))
-
-    wish = Wishlist.query.get_or_404(wish_id)
-
-    # Only add a book if it hasn’t been added already
-    existing = Book.query.filter_by(title=wish.book_title, author=wish.author_name).first()
-    if not existing:
-        new_book = Book(
-            title=wish.book_title,
-            author=wish.author_name,
-            status='available'
-        )
-        db.session.add(new_book)
-
-    # Mark wish as approved
-    wish.status = 'approved'
-    db.session.commit()
-
-    flash(f'Book "{wish.book_title}" added to catalog.')
     return redirect(url_for('user_wishlist'))
 
 
