@@ -299,6 +299,12 @@ def waitlist():
 def user_wishlist():
     """View user's book requests"""
     user = User.query.get(session['user_id'])
+
+    if user.email == 'admin@gmail.com':
+        # Admin sees all pending wishlist requests
+        wishes = Wishlist.query.filter_by(status='pending').order_by(Wishlist.created_at.desc()).all()
+        return render_template('admin_wishlist.html', wishes=wishes)
+    
     wishes = Wishlist.query.filter_by(user_id=user.id).order_by(Wishlist.created_at.desc()).all()
     return render_template('user_wishlist.html', wishes=wishes, user=user)
 
@@ -350,6 +356,34 @@ def delete_wishlist(wish_id):
     db.session.delete(wish)
     db.session.commit()
     flash('Request cancelled.')
+    return redirect(url_for('user_wishlist'))
+
+
+@app.route('/wishlist/approve/<int:wish_id>', methods=['POST'])
+@login_required
+def approve_wishlist(wish_id):
+    user = User.query.get(session['user_id'])
+    if user.email != 'admin@gmail.com':
+        flash('Access denied.')
+        return redirect(url_for('user_wishlist'))
+
+    wish = Wishlist.query.get_or_404(wish_id)
+
+    # Only add a book if it hasn’t been added already
+    existing = Book.query.filter_by(title=wish.book_title, author=wish.author_name).first()
+    if not existing:
+        new_book = Book(
+            title=wish.book_title,
+            author=wish.author_name,
+            status='available'
+        )
+        db.session.add(new_book)
+
+    # Mark wish as approved
+    wish.status = 'approved'
+    db.session.commit()
+
+    flash(f'Book "{wish.book_title}" added to catalog.')
     return redirect(url_for('user_wishlist'))
 
 

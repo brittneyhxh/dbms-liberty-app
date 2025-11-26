@@ -1,12 +1,38 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="profile-container">
-    <h1>{{ user.name }}</h1>
+<div class="container">
+  <h2 class="page-title">My Profile</h2>
+
+  <div class="profile-card">
+    <p><strong>Name:</strong> {{ user.name }}</p>
     <p><strong>Email:</strong> {{ user.email }}</p>
+
     {% if user.dob %}
-    <p><strong>Date of Birth:</strong> {{ user.dob.strftime('%B %d, %Y') }}</p>
+      <p><strong>Date of Birth:</strong> {{ user.dob.strftime('%B %d, %Y') }}</p>
     {% endif %}
-    <a href="{{ url_for('edit_profile') }}" class="btn">Edit Profile</a>
+
+    <div class="profile-buttons">
+      <a href="{{ url_for('edit_profile') }}" class="btn">Edit Profile</a>
+      <a href="{{ url_for('user_wishlist') }}" class="btn">Manage Wishlist</a>
+    </div>
+  </div>
 </div>
+
+<style>
+  .profile-card {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .profile-buttons {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+  }
+</style>
 {% endblock %}
