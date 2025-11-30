@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LIBERTY Library</title>
+  <!-- styling -->
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block styles %}{% endblock %}
+  <!-- favicon -->
   <link rel="icon" href="{{ url_for('static', filename='favicon.ico' ) }}">
 </head>
 <body>
@@ -33,7 +36,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>© {{ datetime.utcnow().year }} LIBERTY Library — Read, Learn, Grow.</p>
+    <p>LIBERTY Library | Read, Learn, Grow.</p>
   </footer>
 </body>
 </html>

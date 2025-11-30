@@ -1,8 +1,14 @@
 {% extends 'base.html' %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='catalog.css') }}">
+{% endblock%}
+
 {% block content %}
 
 <div class="container">
   <h2 class="page-title">Catalog</h2>
+  <h4 class="page-description">Search for books to borrow</h4>
 
   {% with messages = get_flashed_messages() %}
     {% if messages %}
@@ -14,28 +20,28 @@
     {% endif %}
   {% endwith %}
 
-  <!-- Search and Filter Form - BARE BONES -->
-  <form method="get" action="{{ url_for('catalog') }}" style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd;">
-    <div style="display: flex; gap: 10px; align-items: flex-end;">
+  <!-- Search and Filter Form with css styling -->
+  <form method="get" action="{{ url_for('catalog') }}" class="catalog-search-container">
 
-      <div style="flex: 1;">
-        <label>Search:</label>
+      <div class="catalog-search-bar">
         <input type="text" name="search" value="{{ search }}" placeholder="Title, author, or genre"
-               style="width: 100%; padding: 5px;">
+               class="catalog-search-input">
       </div>
 
-      <div>
-        <label>Sort by:</label>
-        <select name="sort" style="padding: 5px;">
-          <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title</option>
-          <option value="year" {% if sort_by == 'year' %}selected{% endif %}>Year</option>
-          <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Rating</option>
-        </select>
+      <div class="catalog-filter">
+        <div class="catalog-search-filters">
+            <label>Sort by:</label>
+            <select name="sort" style="padding: 5px;">
+              <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title</option>
+              <option value="year" {% if sort_by == 'year' %}selected{% endif %}>Year</option>
+              <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Rating</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn">Filter</button>
+        <a href="{{ url_for('catalog') }}" class="btn">Clear</a>
       </div>
 
-      <button type="submit" class="btn">Filter</button>
-      <a href="{{ url_for('catalog') }}" class="btn">Clear</a>
-    </div>
   </form>
 
   <p>Found {{ total_books }} book(s)</p>
