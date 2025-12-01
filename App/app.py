@@ -12,8 +12,7 @@ app.secret_key = os.environ.get('FLASK_SECRET', 'dev-secret-key')
 # IDENTIFIED WITH mysql_native_password BY '1234';
 # GRANT ALL PRIVILEGES ON Online_Library.* TO 'library_app_dev'@'localhost';
 # FLUSH PRIVILEGES;
-# app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://library_app_dev:1234@localhost/Online_Library'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:1234@localhost/Online_Library'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://library_app_dev:1234@localhost/Online_Library'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 
