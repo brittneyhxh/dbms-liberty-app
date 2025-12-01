@@ -3,6 +3,39 @@
 Milestone Demo Presentation Slides: 
 https://docs.google.com/presentation/d/1L-ysdq6bRnYQsUmnTItv5nOK5zzDeXDvvl8pJ-1HMLw/edit?usp=sharing
 
+Final Demo Presentation Slides:
+https://docs.google.com/presentation/d/1OkzognylHXHp0YVxVGkGeCvVNFfg1aYGsb1_q2XTm24/edit?usp=sharing
+
+## Setting Up the Application (VSCode)
+1. Clone this project
+
+2. In your terminal, start or log in to your MySQL instance. For example:
+`mysql -u root -p`
+
+3. Inside the MySQL Shell, create a new user and give access to the Library database: <br>
+`CREATE USER 'library_app_dev'@'localhost'` <br>
+`IDENTIFIED WITH mysql_native_password BY '1234';` <br>
+`GRANT ALL PRIVILEGES ON Online_Library.* TO 'library_app_dev'@'localhost';` <br>
+`FLUSH PRIVILEGES;`
+
+4. Move to the 'App' directory:
+`cd App`
+
+5. Run the application:
+`python app.py`
+
+## Using the Admin account
+1. Run the application
+
+2. Create an admin account:
+    - Use any name
+    - Email must be **'admin@gmail.com'**
+    - Fill in the date of birth
+    - Use any password
+
+3. Once the account has been created, sign into that account.
+
+4. Navigate the admin account now. The difference between admin and regular user is that the admin can **approve or reject** book requests submitted by users.
 
 ## Disclosure of Generative AI Use
 
