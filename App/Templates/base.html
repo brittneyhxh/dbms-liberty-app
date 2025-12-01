@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIBERTY Library</title>
+  <!-- styling -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block styles %}{% endblock %}
+  <!-- favicon -->
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico' ) }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <div class="brand">
+        <a href="{{ url_for('index') }}">LIBERTY</a>
+      </div>
+      <nav class="nav">
+        <a href="{{ url_for('catalog') }}">Catalog</a>
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('history') }}">History</a>
+          <a href="{{ url_for('bookshelf') }}">Bookshelf</a>
+          <a href="{{ url_for('waitlist') }}">Waitlist</a>
+          <a href="{{ url_for('profile') }}">Profile</a>
+          <a href="{{ url_for('logout') }}" class="btn">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn">Sign In</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>LIBERTY Library | Read, Learn, Grow.</p>
+  </footer>
+</body>
+</html>

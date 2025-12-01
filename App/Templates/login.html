@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+  <h2 class="page-title">Sign In</h2>
+
+  <form class="auth-form" method="post" action="{{ url_for('login') }}">
+    <label>Email</label>
+    <input type="email" name="email" required>
+
+    <label>Password</label>
+    <input type="password" name="password" required>
+
+    <button type="submit" class="btn">Login</button>
+  </form>
+
+  <p style="text-align:center;">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+</div>
+
+{% endblock %}

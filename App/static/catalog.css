@@ -1,0 +1,50 @@
+.page-description {
+    font-size: 1.15rem;
+    font-weight: 400;
+    text-align: center;
+    color: #555;
+    margin-top: 0;
+    margin-bottom: 18px;
+    opacity: 0.9;
+}
+
+/* search container */
+.catalog-search-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 18px 22px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(200, 200, 200, 0.45);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* search bar */
+.catalog-search-input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 25px;
+    border: 1px solid #ccc;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(6px);
+    font-size: 1rem;
+    transition: all 0.25s ease;
+    box-sizing: border-box;
+}
+
+.catalog-search-input:focus {
+    outline: none;
+    border-color: #4a90e2;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 6px rgba(74, 144, 226, 0.4);
+}
+
+.catalog-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}

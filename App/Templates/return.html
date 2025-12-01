@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+  <h2 class="page-title">Return Book</h2>
+
+  <div style="padding: 15px; border: 1px solid #ddd; margin-bottom: 20px;">
+    <h3>{{ borrowing.book.title }}</h3>
+    <p>Author: {{ borrowing.book.author or 'Unknown' }}</p>
+    <p>Borrowed: {{ borrowing.borrow_date.strftime('%Y-%m-%d') }}</p>
+  </div>
+
+  <form method="post" action="{{ url_for('return_book', borrowing_id=borrowing.id) }}">
+    
+    <!-- Rating Section - BARE BONES -->
+    <div style="margin-bottom: 20px;">
+      <label><strong>Rate this book (optional):</strong></label>
+      <div>
+        <label><input type="radio" name="book_rating" value="1"> ⭐</label>
+        <label><input type="radio" name="book_rating" value="2"> ⭐⭐</label>
+        <label><input type="radio" name="book_rating" value="3"> ⭐⭐⭐</label>
+        <label><input type="radio" name="book_rating" value="4"> ⭐⭐⭐⭐</label>
+        <label><input type="radio" name="book_rating" value="5"> ⭐⭐⭐⭐⭐</label>
+      </div>
+    </div>
+
+    <!-- Review Section - BARE BONES -->
+    <div style="margin-bottom: 20px;">
+      <label><strong>Write a review (optional):</strong></label>
+      <textarea name="review" rows="4" style="width: 100%; padding: 5px;" 
+                placeholder="Share your thoughts..."></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-return">Return Book</button>
+    <a href="{{ url_for('bookshelf') }}" class="btn">Cancel</a>
+  </form>
+</div>
+
+{% endblock %}

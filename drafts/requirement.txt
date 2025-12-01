@@ -1,0 +1,10 @@
+Run Script:
+
+source .venv/bin/activate
+
+pip install Flask==3.0.3 Flask-SQLAlchemy==3.1.1 Werkzeug==3.0.4 PyMySQL==1.1.1
+
+mysql -u root -p Online_Library < library.sql
+
+python app.py
+

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='catalog.css') }}">
+{% endblock%}
+
+{% block content %}
+
+<div class="container">
+  <h2 class="page-title">Catalog</h2>
+  <h4 class="page-description">Search for books to borrow</h4>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash">
+        {% for msg in messages %}
+          {{ msg }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Search and Filter Form with css styling -->
+  <form method="get" action="{{ url_for('catalog') }}" class="catalog-search-container">
+
+      <div class="catalog-search-bar">
+        <input type="text" name="search" value="{{ search }}" placeholder="Title, author, or genre"
+               class="catalog-search-input">
+      </div>
+
+      <div class="catalog-filter">
+        <div class="catalog-search-filters">
+            <label>Sort by:</label>
+            <select name="sort" style="padding: 5px;">
+              <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title</option>
+              <option value="year" {% if sort_by == 'year' %}selected{% endif %}>Year</option>
+              <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Rating</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn">Filter</button>
+        <a href="{{ url_for('catalog') }}" class="btn">Clear</a>
+      </div>
+
+  </form>
+
+  <p>Found {{ total_books }} book(s)</p>
+
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Genre</th>
+        <th>Year</th>
+        <th>Rating</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td>{{ book.title }}</td>
+        <td>{{ book.author or '—' }}</td>
+        <td>{{ book.genre or '—' }}</td>
+        <td>{{ book.release_year or '—' }}</td>
+        <td>
+          {% set avg = book.average_rating() %}
+          {% if avg > 0 %}
+            ⭐ {{ "%.1f"|format(avg) }}
+          {% else %}
+            No ratings
+          {% endif %}
+        </td>
+        <td>{{ book.status }}</td>
+        <td>
+          {% if session.get('user_id') %}
+            <form action="{{ url_for('borrow', book_id=book.id) }}" method="post" style="display:inline;">
+              {% if book.status == 'available' %}
+                <button type="submit" class="btn">Borrow</button>
+              {% else %}
+                <button type="submit" class="btn btn-waitlist">Join Waitlist</button>
+              {% endif %}
+            </form>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn">Sign in to Borrow</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  {% if pages > 1 %}
+  <div style="margin-top: 20px; text-align: center;">
+    <!-- Previous link -->
+    {% if page > 1 %}
+      <a href="{{ url_for('catalog', page=page-1, search=search, sort=sort_by) }}" class="btn">Previous</a>
+    {% endif %}
+
+    <!-- Page numbers -->
+    {% for p in range(1, pages + 1) %}
+      {% if p == page %}
+        <span class="btn btn-current">{{ p }}</span>
+      {% elif p >= page - 2 and p <= page + 2 %}
+        <a href="{{ url_for('catalog', page=p, search=search, sort=sort_by) }}" class="btn">{{ p }}</a>
+      {% elif p == 1 or p == pages %}
+        <a href="{{ url_for('catalog', page=p, search=search, sort=sort_by) }}" class="btn">{{ p }}</a>
+      {% elif p == page - 3 or p == page + 3 %}
+        <span class="dots">…</span>
+      {% endif %}
+    {% endfor %}
+
+
+    <!-- Next link -->
+    {% if page < pages %}
+      <a href="{{ url_for('catalog', page=page+1, search=search, sort=sort_by) }}" class="btn">Next</a>
+    {% endif %}
+
+    <!-- Page totals info -->
+    <div style="margin-top: 5px; font-size: 0.9em; color: #555;">
+      Page {{ page }} of {{ pages }}
+    </div>
+
+  </div>
+  {% endif %}
+
+  <!-- Link to wishlist - BARE BONES -->
+  {% if session.get('user_id') %}
+  <div style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; text-align: center;">
+    <p>Can't find a book?</p>
+    <a href="{{ url_for('add_wishlist') }}" class="btn">Request a Book</a>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

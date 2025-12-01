@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+  <h2 class="page-title">My Bookshelf</h2>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash">
+        {% for msg in messages %}
+          {{ msg }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% if borrowings %}
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Borrowed On</th>
+        <th>Due Date</th>
+        <th>Days Until Auto-Return</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in borrowings %}
+      {% set days_borrowed = (datetime.utcnow() - b.borrow_date).days %}
+      {% set days_remaining = 21 - days_borrowed %}
+      <tr {% if b.is_overdue() %}style="background: #ffe6e6;"{% elif days_remaining <= 3 %}style="background: #fff9e6;"{% endif %}>
+        <td>
+          {{ b.book.title }}
+          {% if b.is_overdue() %}
+            <span style="color: red;">⚠️ OVERDUE</span>
+          {% elif days_remaining <= 3 %}
+            <span style="color: orange;">⚠️ EXPIRING SOON</span>
+          {% endif %}
+        </td>
+        <td>{{ b.book.author or '—' }}</td>
+        <td>{{ b.borrow_date.strftime("%Y-%m-%d") }}</td>
+        <td>{{ b.due_date.strftime("%Y-%m-%d") if b.due_date else '—' }}</td>
+        <td>
+          {% if days_remaining > 0 %}
+            <span style="{% if days_remaining <= 3 %}color: orange; font-weight: bold;{% endif %}">
+              {{ days_remaining }} days
+            </span>
+          {% else %}
+            <span style="color: red; font-weight: bold;">AUTO-RETURN PENDING</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('return_book', borrowing_id=b.id) }}" class="btn btn-return">
+            Return & Rate
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; background: #f8f9fa;">
+    <p><strong>ℹ️ Auto-Return Policy:</strong></p>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+      <li>Books are automatically returned after <strong>21 days</strong></li>
+      <li>You'll receive a notification when auto-return happens</li>
+      <li>If someone is on the waitlist, the book goes to them automatically</li>
+      <li>Please return books on time to avoid auto-return!</li>
+    </ul>
+  </div>
+  {% else %}
+  <p>You haven't borrowed any books yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

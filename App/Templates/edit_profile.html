@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+  <h2 class="page-title">Edit Profile</h2>
+
+  <div class="profile-card">
+    <form method="POST" class="profile-form">
+
+      <label for="name">Name</label>
+      <input type="text" name="name" id="name" value="{{ user.name }}" required>
+
+      <label for="dob">Date of Birth</label>
+      <input type="date" name="dob" id="dob" value="{{ user.dob }}">
+
+      <button type="submit" class="btn profile-btn">Save Changes</button>
+    </form>
+    <div style="height: 20px;"></div>
+    <a href="{{ url_for('change_password') }}" class="btn profile-btn">Change Password</a>
+  </div>
+</div>
+
+<style>
+  .profile-card {
+    max-width: 600px;
+    margin: auto;
+    padding: 25px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .profile-form label {
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+
+  .profile-form input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+
+
+  .profile-btn {
+    width: 180px;
+    padding: 10px;
+    margin-top: 15px;
+    text-align: center;
+    display: block;        
+    box-sizing: border-box;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+</style>
+
+{% endblock %}

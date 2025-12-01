@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+  <h2 class="page-title">My Book Requests</h2>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash">
+        {% for msg in messages %}
+          {{ msg }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div style="text-align: center; margin-bottom: 20px;">
+    <a href="{{ url_for('add_wishlist') }}" class="btn">+ Request New Book</a>
+  </div>
+
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Book Title</th>
+        <th>Author</th>
+        <th>Status</th>
+        <th>Requested On</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if wishes %}
+        {% for wish in wishes %}
+        <tr>
+          <td>{{ wish.book_title }}</td>
+          <td>{{ wish.author_name or '—' }}</td>
+          <td>{{ wish.status }}</td>
+          <td>{{ wish.created_at.strftime('%Y-%m-%d') }}</td>
+          <td>
+            {% if wish.status == 'pending' %}
+              <form method="post" action="{{ url_for('delete_wishlist', wish_id=wish.id) }}" style="display:inline;">
+                <button type="submit" class="btn">Cancel</button>
+              </form>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="5" style="text-align:center;">
+            <p>No book requests yet.</p>
+            <a href="{{ url_for('add_wishlist') }}" class="btn">Request Your First Book</a>
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  <div style="margin-top: 20px; padding: 15px; border: 1px solid #ddd;">
+    <h3>Request Status Guide</h3>
+    <ul>
+      <li><strong>pending:</strong> Waiting for staff review</li>
+      <li><strong>approved:</strong> Staff approved, book will be acquired</li>
+      <li><strong>rejected:</strong> Request cannot be fulfilled</li>
+    </ul>
+  </div>
+
+</div>
+
+{% endblock %}
