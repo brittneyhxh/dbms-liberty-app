@@ -346,10 +346,6 @@ def delete_wishlist(wish_id):
     """Cancel a pending wish"""
     wish = Wishlist.query.get_or_404(wish_id)
 
-    if wish.user_id != session['user_id']:
-        flash('You cannot delete this request.')
-        return redirect(url_for('user_wishlist'))
-
     if wish.status != 'pending':
         flash('Can only cancel pending requests.')
         return redirect(url_for('user_wishlist'))
