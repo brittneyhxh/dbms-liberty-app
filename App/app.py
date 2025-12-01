@@ -322,6 +322,7 @@ def add_wishlist():
             flash('Book title is required.')
             return redirect(url_for('add_wishlist'))
 
+
         wish = Wishlist(
             user_id=session['user_id'],
             book_title=book_title,
@@ -354,6 +355,32 @@ def delete_wishlist(wish_id):
     flash('Request cancelled.')
     return redirect(url_for('user_wishlist'))
 
+@app.route('/wishlist/approve/<int:wish_id>', methods=['POST'])
+@login_required
+def approve_wishlist(wish_id):
+    user = User.query.get(session['user_id'])
+    if user.email != 'admin@gmail.com':
+        flash('Access denied.')
+        return redirect(url_for('user_wishlist'))
+
+    wish = Wishlist.query.get_or_404(wish_id)
+
+    # Only add a book if it hasn’t been added already
+    existing = Book.query.filter_by(title=wish.book_title, author=wish.author_name).first()
+    if not existing:
+        new_book = Book(
+            title=wish.book_title,
+            author=wish.author_name,
+            status='available'
+        )
+        db.session.add(new_book)
+
+    # Mark wish as approved
+    wish.status = 'approved'
+    db.session.commit()
+
+    flash(f'Book "{wish.book_title}" added to catalog.')
+    return redirect(url_for('user_wishlist'))
 
 # ---------------------------------------------------------------------
 # Authentication
