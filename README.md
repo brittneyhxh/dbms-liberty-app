@@ -18,10 +18,12 @@ https://docs.google.com/presentation/d/1OkzognylHXHp0YVxVGkGeCvVNFfg1aYGsb1_q2XT
 `GRANT ALL PRIVILEGES ON Online_Library.* TO 'library_app_dev'@'localhost';` <br>
 `FLUSH PRIVILEGES;`
 
-4. Move to the 'App' directory:
+4. Exit out of the MySQL Shell.
+
+5. In your terminal, move to the 'App' directory:
 `cd App`
 
-5. Run the application:
+6. Run the application:
 `python app.py`
 
 ## Using the Admin account
@@ -29,7 +31,7 @@ https://docs.google.com/presentation/d/1OkzognylHXHp0YVxVGkGeCvVNFfg1aYGsb1_q2XT
 
 2. Create an admin account:
     - Use any name
-    - Email must be **'admin@gmail.com'**
+    - Email must be **`admin@gmail.com`**
     - Fill in the date of birth
     - Use any password
 
