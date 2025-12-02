@@ -34,7 +34,7 @@ class Book(db.Model):
     author = db.Column(db.String(200))
     genre = db.Column(db.String(100))
     status = db.Column(db.String(20), default='available')
-    release_year = db.Column(db.Integer, nullable=True)  # NEW: for sorting
+    release_year = db.Column(db.Integer, nullable=True)
 
     borrowings = db.relationship('Borrowing', back_populates='book', cascade="all, delete-orphan")
     waitlist_entries = db.relationship('Waitlist', back_populates='book', cascade="all, delete-orphan")

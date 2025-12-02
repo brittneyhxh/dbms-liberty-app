@@ -16,6 +16,7 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://library_app_dev:1234@lo
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 
+
 # ---------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------
@@ -176,6 +177,8 @@ def catalog():
         page=page,
         pages=pages,
         total_books=total_books)
+
+
 @app.route('/borrow/<int:book_id>', methods=['POST'])
 @login_required
 def borrow(book_id):
@@ -187,7 +190,16 @@ def borrow(book_id):
         flash(f'You borrowed "{book.title}".')
         return redirect(url_for('bookshelf'))
     else:
-        # add user to waitlist
+        existing_entry = Waitlist.query.filter_by(
+            book_id=book.id,
+            user_id=user.id
+        ).first()
+
+        if existing_entry:
+            flash(f'You are already on the waitlist for "{book.title}" (position {existing_entry.position}).')
+            return redirect(url_for('waitlist'))
+
+        # User not on waitlist - add them
         last_pos = db.session.query(db.func.max(Waitlist.position)).filter_by(book_id=book.id).scalar() or 0
         new_pos = last_pos + 1
         entry = Waitlist(book_id=book.id, user_id=user.id, position=new_pos)
@@ -301,10 +313,9 @@ def user_wishlist():
         # Admin sees all pending wishlist requests
         wishes = Wishlist.query.filter_by(status='pending').order_by(Wishlist.created_at.desc()).all()
         return render_template('admin_wishlist.html', wishes=wishes)
-    
+
     wishes = Wishlist.query.filter_by(user_id=user.id).order_by(Wishlist.created_at.desc()).all()
     return render_template('user_wishlist.html', wishes=wishes, user=user)
-
 
 
 @app.route('/wishlist/add', methods=['GET', 'POST'])
@@ -319,7 +330,6 @@ def add_wishlist():
         if not book_title:
             flash('Book title is required.')
             return redirect(url_for('add_wishlist'))
-
 
         wish = Wishlist(
             user_id=session['user_id'],
@@ -353,6 +363,7 @@ def delete_wishlist(wish_id):
     flash('Request cancelled.')
     return redirect(url_for('user_wishlist'))
 
+
 @app.route('/wishlist/approve/<int:wish_id>', methods=['POST'])
 @login_required
 def approve_wishlist(wish_id):
@@ -363,7 +374,7 @@ def approve_wishlist(wish_id):
 
     wish = Wishlist.query.get_or_404(wish_id)
 
-    # Only add a book if it hasn’t been added already
+    # Only add a book if it hasn't been added already
     existing = Book.query.filter_by(title=wish.book_title, author=wish.author_name).first()
     if not existing:
         new_book = Book(
@@ -379,6 +390,7 @@ def approve_wishlist(wish_id):
 
     flash(f'Book "{wish.book_title}" added to catalog.')
     return redirect(url_for('user_wishlist'))
+
 
 # ---------------------------------------------------------------------
 # Authentication
